@@ -24,7 +24,7 @@ cd /opt/comfyui/docker
 # 1. 准备环境变量
 cp .env.example .env
 
-# 2. 构建镜像（首次约 10-20 分钟）
+# 2. 构建镜像（首次约 40-70 分钟，取决于网络；已预置国内镜像源）
 bash scripts/build.sh v1.0.0
 
 # 3. 启动

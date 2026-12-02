@@ -6,6 +6,8 @@
 | --- | --- |
 | 镜像地址 | `ghcr.io/mjxcreator/comfyui` |
 | 镜像标签 | `v1.0.0`（发布版本）、`latest`（跟随最新） |
+| 镜像 ID | `sha256:48b182d23f2a301e2551d8b11a9dcf516b675c38a572abf03544414be2cbd1f7` |
+| 镜像大小 | 14.9 GB |
 | 构建主机 | 远端 Linux / Ubuntu 26.04.1 / RTX 4090 D ×2 |
 | 构建方式 | Docker legacy builder（Docker 29.1.3） |
 | 构建时间 | 2026-12-02 |
@@ -60,6 +62,18 @@ v1.0.0 为纯净基础环境，未安装任何自定义节点。后续节点版�
 ### 发布 digest
 
 推送 GHCR 后由 `scripts/push.sh` 输出并补充到此处。
+
+### 本地验收结果（2026-12-02）
+
+| 项目 | 结果 |
+| --- | --- |
+| 容器状态 | `Up`，端口 `127.0.0.1:8188` |
+| 服务接口 | `GET /system_stats` 返回 comfyui_version 0.47.0 |
+| PyTorch | 2.11.0+cu128 |
+| CUDA 可用 | True |
+| GPU 设备 | NVIDIA GeForce RTX 4090 D，算力 (8, 9) |
+| GPU 计算测试 | 8192×8192 matmul 成功，耗时约 0.06s，显存占用 0.51GiB |
+| 持久化 | 容器重启后工作流目录数据保留（宿主机 `/opt/comfyui/workflows` 可见） |
 
 ---
 

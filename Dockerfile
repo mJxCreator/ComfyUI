@@ -33,7 +33,8 @@ RUN set -eux; \
 
 # 2) 运行期系统依赖：git、ffmpeg（视频节点）、opencv 相关图形库
 RUN rm -rf /var/lib/apt/lists/* \
-    && apt-get -o Acquire::Retries=5 update && apt-get install -y --no-install-recommends \
+    && apt-get -o Acquire::Retries=5 -o Acquire::Languages=none update \
+    && apt-get -o Acquire::Languages=none install -y --no-install-recommends \
         ca-certificates \
         curl \
         git \
