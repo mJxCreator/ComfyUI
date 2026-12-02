@@ -1,0 +1,12 @@
+# 额外模型路径配置（容器内路径）
+# ComfyUI 默认使用 /opt/ComfyUI/models 下各子目录，此文件用于显式声明并支持后续扩展外部路径
+comfyui:
+  base_path: /opt/ComfyUI/
+  checkpoints: models/checkpoints/
+  diffusion_models: models/diffusion_models/
+  text_encoders: models/text_encoders/
+  vae: models/vae/
+  loras: models/loras/
+  controlnet: models/controlnet/
+  upscale_models: models/upscale_models/
+  clip_vision: models/clip_vision/

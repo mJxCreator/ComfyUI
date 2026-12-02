@@ -1,0 +1,42 @@
+name: comfyui
+
+services:
+  comfyui:
+    image: ${COMFYUI_IMAGE:-ghcr.io/mjxcreator/comfyui}:${COMFYUI_TAG:-v1.0.0}
+    build:
+      context: .
+      args:
+        TORCH_VERSION: ${TORCH_VERSION:-2.11.0}
+        TORCHVISION_VERSION: ${TORCHVISION_VERSION:-0.26.0}
+        TORCHAUDIO_VERSION: ${TORCHAUDIO_VERSION:-2.11.0}
+        TORCH_INDEX_URL: ${TORCH_INDEX_URL:-https://mirrors.nju.edu.cn/pytorch/whl/cu128}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://mirrors.aliyun.com/pypi/simple/}
+    container_name: ${COMFYUI_CONTAINER_NAME:-comfyui}
+    restart: unless-stopped
+    ports:
+      # 只绑定宿主机回环地址，不向公网暴露
+      - "127.0.0.1:${COMFYUI_PORT:-8188}:8188"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-0}
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+    volumes:
+      - ${COMFYUI_HOME:-/opt/comfyui}/models:/opt/ComfyUI/models
+      - ${COMFYUI_HOME:-/opt/comfyui}/custom_nodes:/opt/ComfyUI/custom_nodes
+      - ${COMFYUI_HOME:-/opt/comfyui}/input:/opt/ComfyUI/input
+      - ${COMFYUI_HOME:-/opt/comfyui}/output:/opt/ComfyUI/output
+      - ${COMFYUI_HOME:-/opt/comfyui}/user:/opt/ComfyUI/user
+      - ${COMFYUI_HOME:-/opt/comfyui}/workflows:/opt/ComfyUI/user/default/workflows
+    shm_size: "8gb"
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
