@@ -56,6 +56,16 @@ v1.0.0 为纯净基础环境，未安装任何自定义节点。后续节点版�
 | VAE | `sdxl_vae.safetensors` | 334.6 MB | ModelScope `AI-ModelScope/sdxl-vae-fp16-fix` | 未做哈希校验 |
 | LoRA | `pixel-art-xl.safetensors` | 170.5 MB | HuggingFace `nerijs/pixel-art-xl`（经 hf-mirror 下载） | sha256 `4234637cb80c998f41e348e6a6cb6bc20d8d038b2b0f256b6129b3b5e353eef7` |
 
+### 模型清单（Z-Image Turbo，ComfyUI 内置模板）
+
+| 类型 | 文件 | 大小 | 存放目录 | 来源 |
+| --- | --- | --- | --- | --- |
+| UNet | `z_image_turbo_bf16.safetensors` | 11.46 GiB | `models/diffusion_models` | ModelScope `Comfy-Org/z_image_turbo` |
+| 文本编码器 | `qwen_3_4b.safetensors` | 7.49 GiB | `models/text_encoders` | 同上 |
+| VAE | `ae.safetensors` | 0.31 GiB | `models/vae` | 同上 |
+
+对应 ComfyUI 内置模板 `image_z_image_turbo.json`，参数：8 步、CFG 1.0、`res_multistep`、`simple`、shift 3、CLIPLoader 类型 `lumina2`。
+
 对应工作流：`/opt/comfyui/workflows/pixel_art/pixel_art_api.json`（API 格式，可用于接口调用）。
 
 ### 构建镜像源
@@ -92,6 +102,7 @@ v1.0.0 为纯净基础环境，未安装任何自定义节点。后续节点版�
 | GPU 计算测试 | 8192×8192 matmul 成功，耗时约 0.06s，显存占用 0.51GiB |
 | 持久化 | 容器重启后工作流目录数据保留（宿主机 `/opt/comfyui/workflows` 可见） |
 | 实际出图 | SDXL + pixel-art-xl LoRA，1024×1024、25 步，生成成功 `output/pixel_acceptance_00001_.png`（1.2MB） |
+| 实际出图（Z-Image） | Z-Image Turbo bf16，1024×1024、8 步，生成成功 `output/zimage_acceptance_00001_.png`，耗时约 6 秒 |
 
 ---
 
