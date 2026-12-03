@@ -46,6 +46,18 @@
 
 v1.0.0 为纯净基础环境，未安装任何自定义节点。后续节点版本单独记录。
 
+### 模型清单（像素风，部署实例）
+
+模型不打包进镜像，放在宿主机 `/opt/comfyui/models`。
+
+| 类型 | 文件 | 大小 | 来源 | 校验 |
+| --- | --- | --- | --- | --- |
+| Checkpoint | `sd_xl_base_1.0.safetensors` | 6.94 GB | ModelScope `AI-ModelScope/stable-diffusion-xl-base-1.0` | 未做哈希校验 |
+| VAE | `sdxl_vae.safetensors` | 334.6 MB | ModelScope `AI-ModelScope/sdxl-vae-fp16-fix` | 未做哈希校验 |
+| LoRA | `pixel-art-xl.safetensors` | 170.5 MB | HuggingFace `nerijs/pixel-art-xl`（经 hf-mirror 下载） | sha256 `4234637cb80c998f41e348e6a6cb6bc20d8d038b2b0f256b6129b3b5e353eef7` |
+
+对应工作流：`/opt/comfyui/workflows/pixel_art/pixel_art_api.json`（API 格式，可用于接口调用）。
+
 ### 构建镜像源
 
 | 用途 | 源 |
@@ -79,6 +91,7 @@ v1.0.0 为纯净基础环境，未安装任何自定义节点。后续节点版�
 | GPU 设备 | NVIDIA GeForce RTX 4090 D，算力 (8, 9) |
 | GPU 计算测试 | 8192×8192 matmul 成功，耗时约 0.06s，显存占用 0.51GiB |
 | 持久化 | 容器重启后工作流目录数据保留（宿主机 `/opt/comfyui/workflows` 可见） |
+| 实际出图 | SDXL + pixel-art-xl LoRA，1024×1024、25 步，生成成功 `output/pixel_acceptance_00001_.png`（1.2MB） |
 
 ---
 
