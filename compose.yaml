@@ -13,9 +13,11 @@ services:
         PIP_INDEX_URL: ${PIP_INDEX_URL:-https://mirrors.aliyun.com/pypi/simple/}
     container_name: ${COMFYUI_CONTAINER_NAME:-comfyui}
     restart: unless-stopped
+    # 注入 tini 作为 PID 1，回收子进程，避免僵尸进程导致容器无法重启
+    init: true
     ports:
-      # 只绑定宿主机回环地址，不向公网暴露
-      - "127.0.0.1:${COMFYUI_PORT:-8188}:8188"
+      # 默认绑定宿主机所有网卡，供局域网访问；如需仅本机访问可设置 COMFYUI_BIND=127.0.0.1
+      - "${COMFYUI_BIND:-0.0.0.0}:${COMFYUI_PORT:-8188}:8188"
     environment:
       TZ: ${TZ:-Asia/Shanghai}
       NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-0}
