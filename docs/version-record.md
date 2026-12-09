@@ -66,6 +66,16 @@ v1.0.0 为纯净基础环境，未安装任何自定义节点。后续节点版�
 
 对应 ComfyUI 内置模板 `image_z_image_turbo.json`，参数：8 步、CFG 1.0、`res_multistep`、`simple`、shift 3、CLIPLoader 类型 `lumina2`。
 
+### 模型清单（Qwen-Image 2512，文生图主力）
+
+| 类型 | 文件 | 大小 | 存放目录 | 来源 |
+| --- | --- | --- | --- | --- |
+| UNet | `qwen_image_2512_fp8_e4m3fn.safetensors` | 19.03 GiB | `models/diffusion_models` | ModelScope `Comfy-Org/Qwen-Image_ComfyUI` |
+| 文本编码器 | `qwen_2.5_vl_7b_fp8_scaled.safetensors` | 8.74 GiB | `models/text_encoders` | 同上 |
+| VAE | `qwen_image_vae.safetensors` | 0.24 GiB | `models/vae` | 同上 |
+
+参数：1328×1328、50 步、CFG 4.0、`euler`、`simple`、shift 3.1，CLIPLoader 类型 `qwen_image`。工作流 `workflows/qwen_image_t2i.json`（UI 格式，网页可直接打开）。
+
 对应工作流：`/opt/comfyui/workflows/pixel_art/pixel_art_api.json`（API 格式，可用于接口调用）。
 
 ### 构建镜像源
@@ -103,6 +113,7 @@ v1.0.0 为纯净基础环境，未安装任何自定义节点。后续节点版�
 | 持久化 | 容器重启后工作流目录数据保留（宿主机 `/opt/comfyui/workflows` 可见） |
 | 实际出图 | SDXL + pixel-art-xl LoRA，1024×1024、25 步，生成成功 `output/pixel_acceptance_00001_.png`（1.2MB） |
 | 实际出图（Z-Image） | Z-Image Turbo bf16，1024×1024、8 步，生成成功 `output/zimage_acceptance_00001_.png`，耗时约 6 秒 |
+| 实际出图（Qwen-Image） | Qwen-Image 2512 fp8，1328×1328、50 步，生成成功 `output/qwen_acceptance_00001_.png`，耗时约 120 秒；中文招牌「山海咖啡」渲染正确 |
 
 ---
 
