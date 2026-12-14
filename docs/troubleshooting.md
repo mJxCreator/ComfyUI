@@ -106,3 +106,28 @@ docker compose up -d
 | Docker 守护进程 | `journalctl -u docker` |
 | 构建日志 | 运行构建时的终端输出 |
 | 应用日志目录 | `/opt/comfyui/logs`（如需可挂载） |
+
+## 6. 容器卡死：取消任务后无法停止（GPU 显存不释放）
+
+现象：点击取消后日志持续打印 `Cancelling running prompt` 但不退出，`docker rm -f` 报
+`tried to kill container, but did not receive an exit event`，`nvidia-smi` 显示显存被占用但没有进程。
+
+原因：大模型（如 Qwen-Image 19GB）在加载/卸载阶段被中断，CUDA 上下文死锁，容器 PID 1
+收不到退出事件，进程无法被信号杀死。
+
+处置顺序：
+
+1. 尝试中断与清理队列：`curl -X POST http://127.0.0.1:8188/interrupt`
+2. 重启守护进程：`sudo systemctl restart docker`
+3. 仍失败时定位卡死进程并强杀 PID 1：
+```bash
+ps -eo pid,ppid,stat,comm | grep -E "docker-init|python"
+sudo kill -9 <docker-init 的 PID>
+```
+4. 以上均无效（进程为不可中断状态）时，用空闲 GPU 临时起应急实例，服务先行恢复：
+```bash
+docker compose -p comfyui2 -f compose.yaml -f compose.gpu1.yaml up -d
+```
+   然后用 `http://<服务器IP>:8189` 访问。卡死容器占用的显存只能在重启服务器后回收。
+5. 预防：不要在大模型"加载中"阶段点取消，等进度条进入采样阶段再中断；
+   `compose.yaml` 已启用 `init: true`，避免僵尸进程。
