@@ -1,0 +1,9 @@
+[Unit]
+Description=ComfyUI idle VRAM release and health guard
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+Environment=IDLE_SECONDS=600
+ExecStart=/opt/comfyui/scripts/comfyui-guard.sh

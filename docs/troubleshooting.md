@@ -131,3 +131,46 @@ docker compose -p comfyui2 -f compose.yaml -f compose.gpu1.yaml up -d
    然后用 `http://<服务器IP>:8189` 访问。卡死容器占用的显存只能在重启服务器后回收。
 5. 预防：不要在大模型"加载中"阶段点取消，等进度条进入采样阶段再中断；
    `compose.yaml` 已启用 `init: true`，避免僵尸进程。
+
+## 7. 大模型加载卡死与显存跑满的根治措施
+
+### 根因
+
+ComfyUI 0.47 默认启用三个新特性：`cudaMallocAsync` 分配器、DynamicVRAM、异步权重卸载。
+当模型总大小超过显存时（Qwen-Image 2512 主模型 20GB + 文本编码器 8.8GB = 29GB > 24GB），
+分配器进入活锁，表现为**模型加载阶段一直卡住**；此时点取消会触发 CUDA 上下文死锁，
+进程进入 `D` 状态，连 `kill -9` 都无效，只能重启服务器回收。
+
+### 已实施的配置（compose.yaml 与 Dockerfile）
+
+```
+--disable-cuda-malloc      经典缓存分配器，避免 cudaMallocAsync 超配时死锁
+--disable-dynamic-vram     传统估算式加载，超配时按需卸载而非活锁
+--disable-async-offload    同步卸载，加载过程可预测
+--reserve-vram 1           始终预留 1GB 显存给桌面和其他进程
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True   降低大模型加载的显存碎片
+```
+
+实测：Qwen-Image 2512、1328×1328、50 步，120 秒完成，峰值显存 20.6GiB，
+仍有约 3.4GB 空闲，不再出现加载卡死。
+
+### 自动释放与健康守护
+
+`comfyui-guard.timer` 每 5 分钟执行 `scripts/comfyui-guard.sh`：
+
+- 队列空闲超过 10 分钟 → 调用 `/free` 卸载模型释放显存（实测 15.6GB → 668MB）
+- 连续 3 次健康检查失败 → 自动 `docker restart comfyui`
+- GPU0 占用超过 4GB 但无计算进程 → 写入泄漏告警（需人工处理）
+
+一次性安装（需要 sudo）：
+
+```bash
+sudo cp /home/ubuntu/workspace/ComfyUI/comfyui-deployment/systemd/comfyui-guard.service \
+        /home/ubuntu/workspace/ComfyUI/comfyui-deployment/systemd/comfyui-guard.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now comfyui-guard.timer
+systemctl list-timers comfyui-guard.timer
+```
+
+日志：`/opt/comfyui/logs/guard.log`。空闲阈值可在 `comfyui-guard.service` 的
+`Environment=IDLE_SECONDS=600` 调整。

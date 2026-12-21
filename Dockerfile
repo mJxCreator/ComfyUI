@@ -70,4 +70,7 @@ RUN chmod +x /usr/local/bin/comfyui-entrypoint.sh
 EXPOSE 8188
 
 ENTRYPOINT ["/usr/local/bin/comfyui-entrypoint.sh"]
-CMD ["--listen", "0.0.0.0", "--port", "8188"]
+# 稳定性参数见 compose.yaml 注释：经典分配器 + 传统加载 + 预留 1GB 显存
+CMD ["--listen", "0.0.0.0", "--port", "8188", \
+     "--disable-cuda-malloc", "--disable-dynamic-vram", "--disable-async-offload", \
+     "--reserve-vram", "1"]

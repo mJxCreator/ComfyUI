@@ -18,10 +18,33 @@ services:
     ports:
       # 默认绑定宿主机所有网卡，供局域网访问；如需仅本机访问可设置 COMFYUI_BIND=127.0.0.1
       - "${COMFYUI_BIND:-0.0.0.0}:${COMFYUI_PORT:-8188}:8188"
+    # 稳定性优先的启动参数：
+    #   --disable-cuda-malloc   关闭 cudaMallocAsync，改用经典缓存分配器，避免显存超配时分配死锁
+    #   --disable-dynamic-vram  关闭 DynamicVRAM，用传统估算式加载，大模型超配时按需卸载而非活锁
+    #   --disable-async-offload 关闭异步权重卸载，加载过程更可预测
+    #   --reserve-vram 1        始终预留 1GB 显存给桌面/其他进程，避免跑满整卡
+    command:
+      - "--listen"
+      - "0.0.0.0"
+      - "--port"
+      - "8188"
+      - "--disable-cuda-malloc"
+      - "--disable-dynamic-vram"
+      - "--disable-async-offload"
+      - "--reserve-vram"
+      - "1"
     environment:
       TZ: ${TZ:-Asia/Shanghai}
       NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-0}
       NVIDIA_DRIVER_CAPABILITIES: compute,utility
+      # 减少大模型加载时的显存碎片，避免 20GB 级模型反复分配失败
+      PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8188/system_stats', timeout=5).status==200 else 1)\""]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
     volumes:
       - ${COMFYUI_HOME:-/opt/comfyui}/models:/opt/ComfyUI/models
       - ${COMFYUI_HOME:-/opt/comfyui}/custom_nodes:/opt/ComfyUI/custom_nodes
